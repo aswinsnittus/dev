@@ -1,0 +1,100 @@
+✔ AIM
+
+To install Docker, kubectl, and Minikube, and use the Kubernetes CLI to create, manage, scale, expose, and delete Kubernetes resources.
+
+✔ REQUIRED SOFTWARE
+
+Docker / Docker Desktop
+
+kubectl
+
+Minikube
+
+Terminal / PowerShell
+
+✔ PROCEDURE (Short & Clean)
+A) Install & Start Tools
+1) Install Docker
+docker --version
+
+2) Install kubectl (Windows – Chocolatey)
+choco install kubernetes-cli
+kubectl version --client
+
+3) Install & Start Minikube
+choco install minikube
+minikube start --driver=docker
+
+4) Verify Cluster
+minikube status
+kubectl get nodes
+
+B) Create & Manage a Pod
+1) Create nginx-pod.yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: nginx-pod
+  labels:
+    app: nginx
+spec:
+  containers:
+  - name: nginx
+    image: nginx:latest
+    ports:
+    - containerPort: 80
+
+2) Apply & Check Pod
+kubectl apply -f nginx-pod.yaml
+kubectl get pods
+kubectl describe pod nginx-pod
+
+3) Access Pod (Port Forward)
+kubectl port-forward pod/nginx-pod 8080:80
+
+
+Open → http://localhost:8080
+
+4) Delete Pod
+kubectl delete pod nginx-pod
+
+C) Deployment & Scaling
+1) Create Deployment
+kubectl create deployment my-nginx --image=nginx
+
+2) View Deployment & Pods
+kubectl get deployments
+kubectl get pods -l app=my-nginx
+
+3) Scale to 3 Replicas
+kubectl scale deployment my-nginx --replicas=3
+kubectl get pods
+
+4) Rolling Update
+kubectl set image deployment/my-nginx nginx=nginx:1.25
+kubectl rollout status deployment/my-nginx
+
+5) Rollback
+kubectl rollout undo deployment/my-nginx
+
+D) Expose Deployment as a Service
+1) Create NodePort Service
+kubectl expose deployment my-nginx --type=NodePort --port=80
+kubectl get svc
+
+2) Get Service URL
+minikube service my-nginx --url
+
+3) Delete Service
+kubectl delete svc my-nginx
+
+E) Cleanup
+kubectl delete deployment my-nginx
+kubectl delete svc my-nginx
+kubectl delete all --all -n default
+minikube stop
+minikube delete
+
+✔ RESULT
+
+Docker, kubectl, and Minikube were installed; Kubernetes pods, deployments, scaling, and services were created and managed successfully using the CLI.

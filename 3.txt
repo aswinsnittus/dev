@@ -1,0 +1,65 @@
+✔ AIM
+
+To create a Flask web application, containerize it using Docker, and deploy the image to Docker Hub.
+
+✔ REQUIRED SOFTWARE
+
+Python 3.x
+
+Flask
+
+Docker
+
+Docker Hub account
+
+Code editor & browser
+
+✔ PROCEDURE (Short & Clean)
+1) Create Flask App — app.py
+from flask import Flask, render_template_string
+app = Flask(__name__)
+
+@app.route('/')
+def home():
+    return "<h1>Flask App in Docker</h1>"
+
+if __name__ == '__main__':
+    app.run(host='0.0.0.0', port=5000)
+
+2) Create requirements.txt
+Flask==2.2.5
+
+3) Create Dockerfile
+FROM python:3.9-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install -r requirements.txt
+COPY . .
+EXPOSE 5000
+CMD ["python", "app.py"]
+
+4) Build Docker Image
+docker build -t flask-docker-app .
+
+5) Run Container
+docker run -p 5000:5000 flask-docker-app
+
+
+Open → http://localhost:5000
+
+6) Login to Docker Hub
+docker login
+
+7) Tag Image
+docker tag flask-docker-app aswinsnittu/flask-docker-app:latest
+
+8) Push Image to Docker Hub
+docker push aswinsnittu/flask-docker-app:latest
+
+9) Run on Any Machine
+docker pull aswinsnittu/flask-docker-app:latest
+docker run -p 5000:5000 aswinsnittu/flask-docker-app:latest
+
+✔ RESULT
+
+A Flask application was created, containerized using Docker, pushed to Docker Hub, and successfully run on any machine.

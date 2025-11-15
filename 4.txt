@@ -1,0 +1,119 @@
+✔ AIM
+
+To create a Python application, test it using pytest, build a Docker image, and automatically push it to Docker Hub using a GitHub Actions CI/CD pipeline.
+
+✔ REQUIRED SOFTWARE
+
+Python 3.11+
+
+Git
+
+GitHub
+
+Docker & Docker Hub
+
+GitHub Actions
+
+✔ PROCEDURE (Short & Clean)
+1) Create Project Folder
+mkdir python-ci-docker-lab
+cd python-ci-docker-lab
+
+2) Create Python App — app.py
+def add(a, b):
+    return a + b
+
+if __name__ == "__main__":
+    print("Hello from Python CI Lab!")
+    print("2 + 3 =", add(2, 3))
+
+3) Create Test File — tests/test_app.py
+from app import add
+
+def test_add():
+    assert add(2, 3) == 5
+    assert add(-1, 1) == 0
+
+4) requirements.txt
+pytest==8.3.2
+
+5) Dockerfile
+FROM python:3.11-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY . .
+CMD ["python", "app.py"]
+
+6) Create GitHub Actions Workflow
+
+Create folder:
+
+.github/workflows/ci-dockerhub.yml
+
+
+Add:
+
+name: ci-dockerhub
+
+on:
+  push:
+    branches: ["main"]
+    tags: ["*"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  build-test-push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          pip install --upgrade pip
+          pip install -r requirements.txt
+      - run: PYTHONPATH=. pytest -q
+      - uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ${{ secrets.DOCKERHUB_USERNAME }}/python-ci-lab:latest
+
+7) Local Testing (Optional)
+python app.py
+pytest -q
+docker build -t yourname/python-ci-lab:local .
+docker run --rm yourname/python-ci-lab:local
+
+8) Initialize Git & Push to GitHub
+git init
+git add .
+git commit -m "init lab"
+git branch -M main
+git remote add origin https://github.com/<username>/python-ci-docker-lab.git
+git push -u origin main
+
+9) Add GitHub Secrets
+
+Inside GitHub repo:
+Settings → Secrets → Actions → New repository secret
+
+DOCKERHUB_USERNAME
+
+DOCKERHUB_TOKEN
+
+10) Trigger Workflow
+
+Push any change → GitHub → Actions tab → view CI run.
+
+11) Verify Docker Hub
+
+Image appears as:
+
+docker.io/<username>/python-ci-lab

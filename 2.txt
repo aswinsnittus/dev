@@ -1,0 +1,49 @@
+✔ AIM
+
+To verify Docker installation, build a custom Docker image using Nginx, and run a container to serve a simple webpage.
+
+✔ REQUIRED SOFTWARE
+
+Docker
+
+Terminal
+
+Code Editor
+
+Browser
+
+✔ PROCEDURE (Short & Clean)
+1) Check Docker Installation
+docker --version
+
+2) Run Test Container
+docker run hello-world
+
+3) Create Project Folder
+mkdir docker-demo
+cd docker-demo
+
+4) Create Web Page (index.html)
+<h1>Hello from Docker!</h1>
+
+
+Save as: index.html
+
+5) Create Dockerfile
+FROM nginx
+COPY index.html /usr/share/nginx/html/index.html
+
+6) Build Docker Image
+docker build -t myweb:v1 .
+
+7) Run Docker Container
+docker run -d -p 8080:80 myweb:v1
+
+8) View Output
+
+Open browser →
+http://localhost:8080
+
+✔ RESULT
+
+Docker installation was verified, a custom Nginx-based image was built, and a container successfully served the webpage.

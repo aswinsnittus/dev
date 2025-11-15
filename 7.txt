@@ -1,0 +1,94 @@
+✔ AIM
+
+To deploy a Python web application stored in Docker Hub onto a Kubernetes cluster using a Deployment and Service, and access it through Minikube.
+
+✔ REQUIRED SOFTWARE
+
+Minikube
+
+kubectl
+
+Docker Desktop
+
+Internet access (pull Docker image)
+
+✔ PROCEDURE (Short & Clean)
+A) Setup & Verification
+1) Start Minikube
+minikube start --driver=docker
+
+2) Check Node Status
+kubectl get nodes
+
+B) Pull Python App Image from Docker Hub
+
+(Example using a Flask sample image)
+
+docker pull dockersamples/flaskapp
+
+C) Create Kubernetes Deployment
+1) python-deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: python-web-deployment
+  labels:
+    app: python-web
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: python-web
+  template:
+    metadata:
+      labels:
+        app: python-web
+    spec:
+      containers:
+      - name: python-web
+        image: dockersamples/flaskapp:latest
+        ports:
+        - containerPort: 5000
+
+2) Apply Deployment
+kubectl apply -f python-deployment.yaml
+
+3) Check Status
+kubectl get deployments
+kubectl get pods
+kubectl describe deployment python-web-deployment
+
+D) Expose Deployment as a Service
+1) python-service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: python-web-service
+spec:
+  type: NodePort
+  selector:
+    app: python-web
+  ports:
+  - protocol: TCP
+    port: 5000
+    targetPort: 5000
+
+2) Apply Service
+kubectl apply -f python-service.yaml
+kubectl get svc
+
+3) Get Minikube Access URL
+minikube service python-web-service --url
+
+
+Open the displayed URL in browser to view the Python app.
+
+E) Cleanup
+kubectl delete deployment python-web-deployment
+kubectl delete svc python-web-service
+minikube stop
+minikube delete
+
+✔ RESULT
+
+A Python web application from Docker Hub was successfully deployed on a Kubernetes cluster, exposed via NodePort service, and accessed through Minikube.
